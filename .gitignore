@@ -1,0 +1,34 @@
+# General
+.DS_Store
+Thumbs.db
+*.log
+
+# IDEs
+.vscode/
+.idea/
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET Core
+bin/
+obj/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+var/
+appsettings.Development.json
+appsettings.local.json
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+npm-debug.log
+yarn-error.log
+coverage/
+*.sass-cache/
+connect.lock
+typings/
