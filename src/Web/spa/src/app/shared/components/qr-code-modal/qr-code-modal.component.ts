@@ -7,7 +7,7 @@ import { QRCodeComponent } from 'angularx-qrcode';
   standalone: true,
   imports: [CommonModule, QRCodeComponent],
   templateUrl: './qr-code-modal.component.html',
-  styleUrls: ['./qr-code-modal.component.scss']
+  styleUrls: ['./qr-code-modal.component.scss'],
 })
 export class QrCodeModalComponent {
   @Input() qrData: string = '';
