@@ -1,53 +1,39 @@
 using Application.Common.Interfaces;
+using Application.Features;
 using Domain.Entities;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Web.Controllers;
 
-[ApiController]
-[Route("[controller]")]
-public class ProductsController : ControllerBase
+public class ProductsController : BaseController
 {
-    private readonly IApplicationDbContext _context;
-
-    public ProductsController(IApplicationDbContext context)
-    {
-        _context = context;
-    }
-
     [HttpGet]
     public async Task<IEnumerable<Product>> Get()
     {
-        return await _context.Products.ToListAsync();
+        return await Mediator.Send(new GetProductListQuery());
     }
 
     [HttpPost]
-    public async Task<ActionResult<Product>> Create(Product product)
+    public async Task<ActionResult<Product>> Create(CreateProductCommand command)
     {
-        var exists = await _context.Products.AnyAsync(p => p.Code == product.Code, CancellationToken.None);
-        if (exists)
+        try
         {
-            return BadRequest("Data is duplicate can not save");
+            var product = await Mediator.Send(command);
+            return CreatedAtAction(nameof(Get), new { id = product.Id }, product);
         }
-
-        _context.Products.Add(product);
-        await _context.SaveChangesAsync(CancellationToken.None);
-        return CreatedAtAction(nameof(Get), new { id = product.Id }, product);
+        catch (Exception ex)
+        {
+             // Ideally use a custom exception filter or middleware
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var product = await _context.Products.FindAsync(new object[] { id }, CancellationToken.None);
-        if (product == null)
-        {
-            return NotFound();
-        }
-
-        _context.Products.Remove(product);
-        await _context.SaveChangesAsync(CancellationToken.None);
-
+        await Mediator.Send(new DeleteProductCommand(id));
         return NoContent();
     }
 }
